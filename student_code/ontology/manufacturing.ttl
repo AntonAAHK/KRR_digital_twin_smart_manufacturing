@@ -7,6 +7,8 @@
 :ManufacturingOntology a owl:Ontology ;
     rdfs:label "Manufacturing digital-twin ontology" .
 
+
+
 # TODO Task 2
 # 1. Define the class hierarchy for machines, machine types, products,
 #    production jobs, operations, sensors, observations, and workstations.
@@ -19,3 +21,76 @@
 # The example adapter uses canPerformOperation; you may adapt its vocabulary.
 # Do not assert capability links directly on M1-M6. Those triples must be
 # entailed from each machine's type and your OWL axioms.
+
+#################################################################
+# Classes
+#################################################################
+
+:Machine a owl:Class ;
+    rdfs:label "Machine" ;
+    rdfs:comment "A machine in the production line" .
+
+:Component a owl:Class ;
+    rdfs:label "Component" ;
+    rdfs:comment "a part that machines use" .
+
+:Sensor a owl:Class ;
+    rdfs:label "Sensor" ;
+    rdfs:comment "Measures wether a component is broken or not" .
+
+:ProductionJob a owl:Class ;
+    rdfs:label "Production job" ;
+    rdfs:comment "A series of operations needed for a product" .
+
+:Product a owl:Class ;
+    rdfs:label "Product" ;
+    rdfs:comment "an item that is manufactered by the factory" .
+
+:Operation a owl:Class ;
+    rdfs:label "Operation" ;
+    rdfs:comment "A manufacturing step such as milling, drilling, assembling or a compinantion." .
+
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Machine :Component :Sensor :ProductionJob :Product :Operation ) .
+
+#################################################################
+# Properties
+#################################################################
+
+:hasComponent a owl:ObjectProperty ;
+    rdfs:label "has component" ;
+    rdfs:domain :Machine ;
+    rdfs:range  :Component ;
+    owl:inverseOf :isComponentOf .
+
+:isComponentOf a owl:ObjectProperty ;
+    rdfs:label "is component of" ;
+    rdfs:domain :Component ;
+    rdfs:range  :Machine .
+
+:monitoredBy a owl:ObjectProperty ;
+    rdfs:label "monitored by" ;
+    rdfs:domain :Component ;
+    rdfs:range  :Sensor ;
+    owl:inverseOf :monitors .
+
+:monitors a owl:ObjectProperty ;
+    rdfs:label "monitors" ;
+    rdfs:domain :Sensor ;
+    rdfs:range  :Component .
+
+:requiresOperation a owl:ObjectProperty ;
+    rdfs:label "requires operation" ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range  :Operation .
+
+:canPerformOperation a owl:ObjectProperty ;
+    rdfs:label "can perform operation" ;
+    rdfs:domain :Machine ;
+    rdfs:range  :Operation .
+
+
+#################################################################
+# Individuals
+#################################################################
