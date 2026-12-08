@@ -26,15 +26,28 @@ class DigitalTwin:
         """Update the RDF graph from the latest simulator state.
 
         TODO Task 3:
-        - rebuild the graph from the ontology and current asserted facts;
-        - preserve observation history if desired;
-        - represent current machine states without retaining stale states;
-        - represent products and production jobs;
-        - represent next and completed operations and current assignments;
-        - translate sensor observations into RDF individuals;
-        - invoke self.reason() after the explicit graph is complete.
+        - 1. rebuild the graph from the ontology and current asserted facts;
+        - 2. preserve observation history if desired;
+        - 3. represent current machine states without retaining stale states;
+        - 4. represent products and production jobs;
+        - 5. represent next and completed operations and current assignments;
+        - 6. translate sensor observations into RDF individuals;
+        - 7. invoke self.reason() after the explicit graph is complete.
         """
-        raise NotImplementedError("Implement Task 3 in DigitalTwin.update()")
+
+        # 1.
+        
+        self.graph.parse(self.ontology_path)
+        print(len(self.graph))
+
+        # 2.
+        self.history = Graph()
+
+        # 3. 
+
+
+
+        #raise NotImplementedError("Implement Task 3 in DigitalTwin.update()")
 
     def reason(self) -> None:
         """Materialize OWL 2 RL over the current asserted graph."""
@@ -58,3 +71,10 @@ class DigitalTwin:
     def simulator_name(self, identifier: str) -> str:
         """Resolve an ASP name for an action; register job IDs with remember()."""
         return self.entity_names.get(identifier, identifier.upper() if identifier.startswith("m") else identifier)
+
+
+# FOR TESTING THE FILE WORKS
+if __name__ == "__main__":
+    ontology = Path(__file__).resolve().parents[1] / "ontology" / "manufacturing.ttl"
+    twin = DigitalTwin(ontology)
+    twin.update({}, [])
