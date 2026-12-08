@@ -92,5 +92,54 @@
 
 
 #################################################################
+# Subclasses
+#################################################################
+
+:DrillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Drilling
+    ] .
+
+:MillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Milling
+    ] .
+
+:AssemblyMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Assembly
+    ] .
+
+:InspectionMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Inspection
+    ] .
+
+:MultiPurposeMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Drilling
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Milling
+    ] .
+
+#################################################################
 # Individuals
 #################################################################
