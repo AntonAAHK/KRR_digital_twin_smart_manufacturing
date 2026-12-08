@@ -143,3 +143,16 @@
 #################################################################
 # Individuals
 #################################################################
+
+:Drilling a :Operation .
+:Milling a :Operation .
+:Assembly a :Operation .
+:Inspection a :Operation .
+
+:M1 a :DrillingMachine .
+:M2 a :MultiPurposeMachine .
+:M3 a :MillingMachine .
+:M4 a :AssemblyMachine .
+:M5 a :AssemblyMachine .
+:M6 a :InspectionMachine .
+
