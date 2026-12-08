@@ -54,6 +54,9 @@
     rdfs:label "Operation" ;
     rdfs:comment "A manufacturing step such as milling, drilling, assembling or a compinantion." .
 
+:MonitoredEntity a owl:Class ;
+    rdfs:label "Monitored Entity" ;
+    rdfs:comment "Something a sensor can monitor, such as a machine or component" .
 
 [] a owl:AllDisjointClasses ;
     owl:members ( :Machine :Component :Sensor :ProductionJob :Product :Operation ) .
@@ -75,14 +78,14 @@
 
 :monitoredBy a owl:ObjectProperty ;
     rdfs:label "monitored by" ;
-    rdfs:domain :Component ;
+    rdfs:domain :MonitoredEntity ;
     rdfs:range  :Sensor ;
     owl:inverseOf :monitors .
 
 :monitors a owl:ObjectProperty ;
     rdfs:label "monitors" ;
     rdfs:domain :Sensor ;
-    rdfs:range  :Component .
+    rdfs:range  :MonitoredEntity .
 
 :requiresOperation a owl:ObjectProperty ;
     rdfs:label "requires operation" ;
@@ -148,6 +151,9 @@
         owl:hasValue :Milling
     ] .
 
+:Machine    rdfs:subClassOf :MonitoredEntity .
+:Component  rdfs:subClassOf :MonitoredEntity .
+
 #################################################################
 # Individuals
 #################################################################
@@ -179,3 +185,15 @@
 :M6 a :InspectionMachine ;
     :locatedIn :WS3 .
 
+:Sensor1 a :Sensor ;
+    :monitors :M1 .
+:Sensor2 a :Sensor ;
+    :monitors :M2 .
+:Sensor3 a :Sensor ;
+    :monitors :M3 .
+:Sensor4 a :Sensor ;
+    :monitors :M4 .
+:Sensor5 a :Sensor ;
+    :monitors :M5 .
+:Sensor6 a :Sensor ;
+    :monitors :M6 .
