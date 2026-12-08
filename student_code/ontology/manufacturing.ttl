@@ -30,6 +30,10 @@
     rdfs:label "Machine" ;
     rdfs:comment "A machine in the production line" .
 
+:Workstation a owl:Class ;
+    rdfs:label "Workstation" ;
+    rdfs:comment "A workstation in the factory" .
+
 :Component a owl:Class ;
     rdfs:label "Component" ;
     rdfs:comment "a part that machines use" .
@@ -90,6 +94,10 @@
     rdfs:domain :Machine ;
     rdfs:range  :Operation .
 
+:locatedIn a owl:ObjectProperty ;
+    rdfs:label "is located in" ;
+    rdfs:domain :Machine ;
+    rdfs:range  :Workstation .
 
 #################################################################
 # Subclasses
@@ -149,10 +157,25 @@
 :Assembly a :Operation .
 :Inspection a :Operation .
 
-:M1 a :DrillingMachine .
-:M2 a :MultiPurposeMachine .
-:M3 a :MillingMachine .
-:M4 a :AssemblyMachine .
-:M5 a :AssemblyMachine .
-:M6 a :InspectionMachine .
+:WS1 a :Workstation .
+:WS2 a :Workstation .
+:WS3 a :Workstation .
+
+:M1 a :DrillingMachine ;
+    :locatedIn :WS1 .
+
+:M2 a :MultiPurposeMachine ;
+    :locatedIn :WS1 .
+
+:M3 a :MillingMachine ;
+    :locatedIn :WS2 .
+
+:M4 a :AssemblyMachine ;
+    :locatedIn :WS2 .
+    
+:M5 a :AssemblyMachine ;
+    :locatedIn :WS3 .
+
+:M6 a :InspectionMachine ;
+    :locatedIn :WS3 .
 
