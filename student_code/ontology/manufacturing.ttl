@@ -28,7 +28,7 @@
 
 :Sensor a owl:Class ;
     rdfs:label "Sensor" ;
-    rdfs:comment "Measures wether a component is broken or not" .
+    rdfs:comment "checks state of component or machine" .
 
 :ProductionJob a owl:Class ;
     rdfs:label "Production job" ;
@@ -46,8 +46,12 @@
     rdfs:label "Monitored Entity" ;
     rdfs:comment "Something a sensor can monitor, such as a machine or component" .
 
+:Observation a owl:Class ;
+    rdfs:label "Observation" ;
+    rdfs:comment "A record that a sensor reported a new operational state for a machine." .
+
 [] a owl:AllDisjointClasses ;
-    owl:members ( :Machine :Component :Sensor :ProductionJob :Product :Operation ) .
+    owl:members ( :Machine :Component :Sensor :ProductionJob :Product :Operation :Observation ) .
 
 #################################################################
 # Properties
@@ -114,6 +118,33 @@
     rdfs:label "has state" ;
     rdfs:comment "The current state of a machine (Idle, Processing, Unavailable) or a job (Waiting, Processing, Completed)" ;
     rdfs:range xsd:string .
+
+:observedBy a owl:ObjectProperty ;
+    rdfs:label "observed by" ;
+    rdfs:domain :Observation ;
+    rdfs:range  :Sensor .
+
+:observedMachine a owl:ObjectProperty ;
+    rdfs:label "observed machine" ;
+    rdfs:domain :Observation ;
+    rdfs:range  :Machine .
+
+:observedState a owl:DatatypeProperty ;
+    rdfs:label "observed state" ;
+    rdfs:comment "The state the sensor reported (Idle, Processing, Unavailable)" ;
+    rdfs:domain :Observation ;
+    rdfs:range  xsd:string .
+
+:atTick a owl:DatatypeProperty ;
+    rdfs:label "at tick" ;
+    rdfs:comment "The simulator tick at which the observation was made" ;
+    rdfs:domain :Observation ;
+    rdfs:range  xsd:integer .
+
+:productRequiresOperation a owl:ObjectProperty ;
+    rdfs:label "product requires operation" ;
+    rdfs:domain :Product ;
+    rdfs:range  :Operation .
 
 #################################################################
 # Subclasses

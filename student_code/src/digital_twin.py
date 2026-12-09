@@ -19,6 +19,9 @@ class DigitalTwin:
         # This graph is the semantic view used by queries and ASP export.
         self.graph = Graph()
         # Added for step 2.
+        self.history = Graph()
+
+        # Added for step 6
         self.last_state: dict[str, str] = {}
         self.state_changes: list[dict] = []
 
@@ -43,6 +46,9 @@ class DigitalTwin:
         # 1. reload graph
         self.graph = Graph()
         self.graph.parse(self.ontology_path)
+
+        # 2. 
+        self.graph += self.history
 
 
         # 3. Current machine states
@@ -78,7 +84,7 @@ class DigitalTwin:
             if job["assigned_machine"]:
                 self.graph.add((EX[job_id], EX.assignedTo, EX[job["assigned_machine"]]))
 
-        # 6. and 2. Log every time a machine shows a new state
+        # 6. Log sensor observations become RDF individuals
         for obs in observations:
             if obs["type"] != "SensorObservation":
                 continue
@@ -91,8 +97,19 @@ class DigitalTwin:
                     "machine": machine, "from": previous, "to": state,
                 })
                 print(f"tick {obs['tick']}: {machine} {previous} -> {state} (via {obs['sensor']})")
+                node = EX[f"StateChange{len(self.state_changes)}"]
+                for triple in [
+                    (node, RDF.type, EX.Observation),
+                    (node, EX.observedBy, EX[obs["sensor"]]),
+                    (node, EX.observedMachine, EX[machine]),
+                    (node, EX.observedState, Literal(state)),
+                    (node, EX.atTick, Literal(obs["tick"])),
+                ]:
+                    self.graph.add(triple)
+                    self.history.add(triple)
                 self.last_state[machine] = state
 
+        print(f"History length: {len(self.history)}")
         # 7. invoke reasoner
         self.reason()
 
@@ -160,3 +177,10 @@ if __name__ == "__main__":
 
     print("Observation counter:", twin.observation_counter)
     print("State changes logged:", len(twin.state_changes))
+
+    print("Observations in the graph:")
+    for node in sorted(twin.graph.subjects(RDF.type, EX.Observation)):
+        machine = twin.graph.value(node, EX.observedMachine)
+        state = twin.graph.value(node, EX.observedState)
+        tick = twin.graph.value(node, EX.atTick)
+        print(" ", node.split("#")[1], machine.split("#")[1], state, "tick", tick)
