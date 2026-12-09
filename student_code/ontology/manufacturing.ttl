@@ -164,6 +164,24 @@
         owl:hasValue :Milling
     ] .
 
+:ProductA a owl:Class ;
+    rdfs:subClassOf :Product ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Drilling ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Assembly ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Inspection ] .
+
+:ProductB a owl:Class ;
+    rdfs:subClassOf :Product ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Milling ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Assembly ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Inspection ] .
+
+:ProductC a owl:Class ;
+    rdfs:subClassOf :Product ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Drilling ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Milling ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :productRequiresOperation ; owl:hasValue :Inspection ] .
+
 :Machine    rdfs:subClassOf :MonitoredEntity .
 :Component  rdfs:subClassOf :MonitoredEntity .
 

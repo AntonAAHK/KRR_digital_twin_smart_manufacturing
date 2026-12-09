@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable
 
-from rdflib import Graph, Namespace
+from rdflib import Graph, Literal, Namespace, RDF
 
 from student_code.provided.kg_to_asp import asp_name, graph_to_asp
 from student_code.provided.owl_reasoner import run_owl_reasoner
@@ -18,6 +18,11 @@ class DigitalTwin:
         self.ontology_path = ontology_path
         # This graph is the semantic view used by queries and ASP export.
         self.graph = Graph()
+        # Added for step 2.
+        self.last_state: dict[str, str] = {}
+        self.state_changes: list[dict] = []
+
+
         self.observation_counter = 0
         # Map normalized ASP names back to exact simulator IDs (e.g. joba1 -> JobA1).
         self.entity_names: dict[str, str] = {}
@@ -35,19 +40,61 @@ class DigitalTwin:
         - 7. invoke self.reason() after the explicit graph is complete.
         """
 
-        # 1.
-        
+        # 1. reload graph
+        self.graph = Graph()
         self.graph.parse(self.ontology_path)
-        print(len(self.graph))
-
-        # 2.
-        self.history = Graph()
-
-        # 3. 
 
 
+        # 3. Current machine states
+        for machine_id, machine in snapshot["machines"].items():
+            self.graph.add((EX[machine_id], EX.hasState, Literal(machine["state"])))
+            self.remember(machine_id)
 
-        #raise NotImplementedError("Implement Task 3 in DigitalTwin.update()")
+        # 4. Products
+
+        for product_id, product in snapshot["products"].items():
+            self.graph.add((EX[product_id], RDF.type, EX[product["product_type"]]))
+            self.remember(product_id)
+
+        # 4. Production jobs
+
+        for job_id, job in snapshot["jobs"].items():
+            self.graph.add((EX[job_id], RDF.type, EX.ProductionJob))
+            self.graph.add((EX[job_id], EX.producesProduct, EX[job["product"]]))
+            self.graph.add((EX[job_id], EX.hasState, Literal(job["state"])))
+            for operation in job["route"]:
+                self.graph.add((EX[job_id], EX.requiresOperation, EX[operation]))
+            self.remember(job_id)
+
+            # 5. Next operation
+            if job["next_operation"]:
+                self.graph.add((EX[job_id], EX.hasNextOperation, EX[job["next_operation"]]))
+
+            # 5. Completed operations
+            for operation in job["completed_operations"]:
+                self.graph.add((EX[job_id], EX.hasCompletedOperation, EX[operation]))
+
+            # 5. Current assignment
+            if job["assigned_machine"]:
+                self.graph.add((EX[job_id], EX.assignedTo, EX[job["assigned_machine"]]))
+
+        # 6. and 2. Log every time a machine shows a new state
+        for obs in observations:
+            if obs["type"] != "SensorObservation":
+                continue
+            self.observation_counter += 1
+            machine, state = obs["observes"], obs["value"]
+            previous = self.last_state.get(machine)
+            if previous != state:
+                self.state_changes.append({
+                    "tick": obs["tick"], "sensor": obs["sensor"],
+                    "machine": machine, "from": previous, "to": state,
+                })
+                print(f"tick {obs['tick']}: {machine} {previous} -> {state} (via {obs['sensor']})")
+                self.last_state[machine] = state
+
+        # 7. invoke reasoner
+        self.reason()
 
     def reason(self) -> None:
         """Materialize OWL 2 RL over the current asserted graph."""
@@ -75,6 +122,41 @@ class DigitalTwin:
 
 # FOR TESTING THE FILE WORKS
 if __name__ == "__main__":
+    from simulator.simulator import ManufacturingSimulator
+
     ontology = Path(__file__).resolve().parents[1] / "ontology" / "manufacturing.ttl"
+    sim = ManufacturingSimulator()
     twin = DigitalTwin(ontology)
-    twin.update({}, [])
+
+    def show_states(title: str) -> None:
+        print(title)
+        for node, state in sorted(twin.graph.subject_objects(EX.hasState)):
+            print(" ", node.split("#")[1], state)
+
+    def show_progress(title: str) -> None:
+        print(title)
+        for prop in (EX.hasNextOperation, EX.hasCompletedOperation, EX.assignedTo):
+            for job, value in sorted(twin.graph.subject_objects(prop)):
+                print(" ", job.split("#")[1], prop.split("#")[1], value.split("#")[1])
+
+    # The initial readings are still waiting in the queue
+    twin.update(sim.snapshot(), sim.observations())
+    show_states("First update:")
+
+    # Assign JobA1 to M1 (assignment and one tick)
+    events = sim.step({"type": "assign_job", "job": "JobA1", "machine": "M1"})
+    twin.update(sim.snapshot(), events)
+    show_states("After assigning JobA1 to M1:")
+    show_progress("Job progress:")
+
+    # Two more ticks, so Drilling finishes
+    events = sim.step() + sim.step()
+    twin.update(sim.snapshot(), events)
+    show_progress("After Drilling completes:")
+
+    print("Products' required operations (inferred):")
+    for p, op in sorted(twin.graph.subject_objects(EX.productRequiresOperation)):
+        print(" ", p.split("#")[1], op.split("#")[1])
+
+    print("Observation counter:", twin.observation_counter)
+    print("State changes logged:", len(twin.state_changes))
