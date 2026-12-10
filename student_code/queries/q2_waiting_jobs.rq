@@ -1,0 +1,10 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+# Competency question 2: what jobs are waiting and what is their next operation
+
+SELECT ?job ?operation WHERE {
+    ?job a :ProductionJob ;
+         :hasState "Waiting" ;
+         :hasNextOperation ?operation .
+}
+ORDER BY ?job

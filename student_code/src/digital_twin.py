@@ -142,9 +142,51 @@ if __name__ == "__main__":
     from simulator.simulator import ManufacturingSimulator
 
     ontology = Path(__file__).resolve().parents[1] / "ontology" / "manufacturing.ttl"
+    queries = Path(__file__).resolve().parents[1] / "queries"
     sim = ManufacturingSimulator()
     twin = DigitalTwin(ontology)
 
+    def run_queries(title: str) -> None:
+        print(f"\n===== {title} =====")
+        for query in sorted(queries.glob("q*.rq")):
+            print(query.name)
+            rows = twin.query_file(query)
+            if not rows:
+                print("  (no rows)")
+            for row in rows:
+                print(" ", {k: v.split("#")[-1] for k, v in row.items()})
+
+    # Stage 1: initial state
+    twin.update(sim.snapshot(), sim.observations())
+    run_queries("Stage 1: start")
+
+    # Stage 2: JobA1 assigned to M1
+    events = sim.step({"type": "assign_job", "job": "JobA1", "machine": "M1"})
+    twin.update(sim.snapshot(), events)
+    run_queries("Stage 2: M1 is processing JobA1")
+
+    # Stage 3: Drilling finished
+    events = sim.step() + sim.step()
+    twin.update(sim.snapshot(), events)
+    run_queries("Stage 3: Drilling completed")
+
+
+        # Reasoning checks (final graph)
+    caps = {(r["machine"].split("#")[-1], r["operation"].split("#")[-1])
+            for r in twin.query_file(queries / "q4_machine_capabilities.rq")}
+    assert ("M1", "Drilling") in caps and ("M2", "Milling") in caps, "capabilities not inferred"
+
+    sensors = {r["machine"].split("#")[-1]: r["sensor"].split("#")[-1]
+               for r in twin.query_file(queries / "q7_sensor_state.rq")}
+    assert sensors["M1"] == "Sensor1", "monitoredBy not inferred from monitors"
+
+    ops = {r["operation"].split("#")[-1]
+           for r in twin.query_file(queries / "q8_required_operations.rq")}
+    assert ops == {"Drilling", "Assembly", "Inspection"}, "product operations not inferred"
+
+    print("\nAll reasoning checks passed.")
+
+    """
     def show_states(title: str) -> None:
         print(title)
         for node, state in sorted(twin.graph.subject_objects(EX.hasState)):
@@ -184,3 +226,4 @@ if __name__ == "__main__":
         state = twin.graph.value(node, EX.observedState)
         tick = twin.graph.value(node, EX.atTick)
         print(" ", node.split("#")[1], machine.split("#")[1], state, "tick", tick)
+        """

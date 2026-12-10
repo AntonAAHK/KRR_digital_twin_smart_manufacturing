@@ -1,0 +1,10 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+# Competency question 6: Which sensor monitors each machine, and what state does it report?
+
+SELECT ?machine ?sensor ?state WHERE {
+    ?machine a :Machine ;
+             :monitoredBy ?sensor ;
+             :hasState ?state .
+}
+ORDER BY ?machine

@@ -1,0 +1,8 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+# Competency question 8: Which operations does each product require?
+
+SELECT ?product ?operation WHERE {
+    ?product :productRequiresOperation ?operation .
+}
+ORDER BY ?product ?operation

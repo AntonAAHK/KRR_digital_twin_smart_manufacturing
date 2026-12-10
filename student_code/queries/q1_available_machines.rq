@@ -4,6 +4,11 @@ PREFIX : <https://example.org/krr-manufacturing#>
 # This assumes the example namespace, Machine class, and literal state model.
 # Run after RDF updates and OWL reasoning so subclass instances have type Machine.
 # Adapt the vocabulary if your ontology uses different names or state individuals.
+
+
+
+# Competency question 1: What machines are available
+
 SELECT ?machine
 WHERE {
   ?machine a :Machine ;
