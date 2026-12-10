@@ -1,0 +1,14 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+
+#Competency question 5: Which available machines can perform the next operation of a waiting job?
+
+SELECT ?job ?machine WHERE {
+    ?job a :ProductionJob ;
+         :hasState "Waiting" ;
+         :hasNextOperation ?operation .
+    ?machine a :Machine ;
+             :hasState "Idle" ;
+             :canPerformOperation ?operation .
+}
+ORDER BY ?job ?machine

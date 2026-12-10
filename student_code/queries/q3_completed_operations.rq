@@ -1,0 +1,8 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+# Competency question 3: Which operation have been completed for a job
+
+SELECT ?job ?operation WHERE {
+    ?job :hasCompletedOperation ?operation .
+}
+ORDER BY ?job ?operation

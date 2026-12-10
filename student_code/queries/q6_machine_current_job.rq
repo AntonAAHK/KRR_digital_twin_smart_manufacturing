@@ -1,0 +1,8 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+# Competency question 6: Which job is a machine processing right now?
+
+SELECT ?machine ?job WHERE {
+    ?job :assignedTo ?machine .
+}
+ORDER BY ?machine

@@ -1,0 +1,8 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+# Competency question 4: Which operations can a machine perfrom
+
+SELECT ?machine ?operation WHERE {
+    ?machine :canPerformOperation ?operation .
+}
+ORDER BY ?machine ?operation

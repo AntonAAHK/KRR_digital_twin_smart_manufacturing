@@ -1,0 +1,12 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+# Competency question 9: Which state changes have the sensors reported for each machine, and when?
+
+SELECT ?machine ?state ?tick ?sensor WHERE {
+    ?obs a :Observation ;
+         :observedMachine ?machine ;
+         :observedState ?state ;
+         :atTick ?tick ;
+         :observedBy ?sensor .
+}
+ORDER BY ?machine ?tick
