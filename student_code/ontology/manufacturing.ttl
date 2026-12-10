@@ -7,7 +7,6 @@
 :ManufacturingOntology a owl:Ontology ;
     rdfs:label "Manufacturing digital-twin ontology" .
 
-# TODO Task 2 :
 # Finished
 
 #################################################################
