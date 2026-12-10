@@ -32,15 +32,6 @@ class DigitalTwin:
 
     def update(self, snapshot: dict[str, Any], observations: Iterable[dict[str, Any]]) -> None:
         """Update the RDF graph from the latest simulator state.
-
-        TODO Task 3:
-        - 1. rebuild the graph from the ontology and current asserted facts;
-        - 2. preserve observation history if desired;
-        - 3. represent current machine states without retaining stale states;
-        - 4. represent products and production jobs;
-        - 5. represent next and completed operations and current assignments;
-        - 6. translate sensor observations into RDF individuals;
-        - 7. invoke self.reason() after the explicit graph is complete.
         """
 
         # 1. reload graph
@@ -96,7 +87,7 @@ class DigitalTwin:
                     "tick": obs["tick"], "sensor": obs["sensor"],
                     "machine": machine, "from": previous, "to": state,
                 })
-                print(f"tick {obs['tick']}: {machine} {previous} -> {state} (via {obs['sensor']})")
+#                print(f"tick {obs['tick']}: {machine} {previous} -> {state} (via {obs['sensor']})")
                 node = EX[f"StateChange{len(self.state_changes)}"]
                 for triple in [
                     (node, RDF.type, EX.Observation),
@@ -109,7 +100,6 @@ class DigitalTwin:
                     self.history.add(triple)
                 self.last_state[machine] = state
 
-        print(f"History length: {len(self.history)}")
         # 7. invoke reasoner
         self.reason()
 

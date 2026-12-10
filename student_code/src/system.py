@@ -17,20 +17,61 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
     simulator = ManufacturingSimulator.from_file(scenario)
     twin = DigitalTwin(STUDENT_CODE / "ontology" / "manufacturing.ttl")
     reasoner = AspReasoner(STUDENT_CODE / "asp" / "decision.lp")
+    queries = STUDENT_CODE / "queries"
     # Initial events include job creation and machine-state sensor readings.
     # observations() consumes events; step() returns the next batch.
     observations = simulator.observations()
 
-    # TODO Task 7: implement the loop.
-    # 1. Read simulator.snapshot() and observations.
-    # 2. Update and reason over the RDF digital twin.
-    # 3. Run your SPARQL competency queries for evaluation/demonstration.
-    # 4. Translate the graph with twin.to_asp().
-    # 5. Call reasoner.decide(...).
-    # 6. Send result.actions to simulator.step(...).
-    # 7. Repeat after every environmental change until complete or max_ticks.
-    raise NotImplementedError("Implement Task 7 in student_code/src/system.py")
+    assignments_made = []
+    rejected = []
 
+    # 7. Repeat until max_ticks
+    for i in range(max_ticks):
+
+        # 1. Read simulator.snapshot() and observations.
+        snapshot = simulator.snapshot()
+
+        # 2. Update and reason over the graph
+        twin.update(snapshot, observations)
+
+        # 7. Repeat until graph is complete
+        if simulator.is_complete():
+            break
+
+        print(f"\n####### tick {simulator.tick} ######")
+
+        # 3. Run SPARQL competency queries
+        print(f"\n--- tick {simulator.tick} ---")
+        for query in sorted(queries.glob("q*.rq")):
+            rows = twin.query_file(query)
+            print(f"  {query.stem}: {len(rows)} row(s)")
+            for row in rows:
+                print("    ", {k: v.split("#")[-1] for k, v in row.items()})
+
+        # 4. Translate the graph into ASP
+        asp_facts = twin.to_asp()
+
+        # 5. Reason with ASP
+        result = reasoner.decide(asp_facts, twin)
+
+        # 6. Send result.actions to simulator.step
+        observations = simulator.step(result.actions)
+
+        # Only for validation
+        for action in result.actions:
+            assignments_made.append((simulator.tick, action["job"], action["machine"]))
+            print(f"  assign {action['job']} -> {action['machine']}")
+        for event in observations:
+            if event["type"] == "ActionResult" and not event["accepted"]:
+                rejected.append(event)
+                print("  REJECTED:", event["reason"])
+
+    return {
+        "complete": simulator.is_complete(),
+        "ticks": i,
+        "assignments": assignments_made,
+        "rejected_actions": rejected,
+    }
 
 def main() -> None:
     """Read command-line options and invoke the control loop you implement."""
