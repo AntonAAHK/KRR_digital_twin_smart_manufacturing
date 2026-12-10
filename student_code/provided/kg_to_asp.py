@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from rdflib import Graph, Namespace
+from rdflib import Graph, Namespace, RDF
 
 # Change this namespace if your ontology uses a different base IRI.
 EX = Namespace("https://example.org/krr-manufacturing#")
@@ -41,8 +41,25 @@ def graph_to_asp(graph: Graph) -> str:
         operation_name = asp_name(local_name(operation))
         facts.add(f"capable({machine_name},{operation_name}).")
 
-    # TODO Task 5: export the current machine and job information needed by
-    # your ASP rules. Choose mappings consistent with your ontology and rules.
-    # Include enough knowledge to determine readiness and valid assignments.
+    for job, operation in graph.subject_objects(EX.hasNextOperation):
+        job_name = asp_name(local_name(job))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"next_op({job_name},{operation_name}).")
+
+    for machine in graph.subjects(RDF.type, EX.Machine):
+        machine_name = asp_name(local_name(machine))
+        facts.add(f"machine({machine_name}).")
+
+    for job in graph.subjects(RDF.type, EX.ProductionJob):
+        job_name = asp_name(local_name(job))
+        facts.add(f"job({job_name}).")
+
+    for thing, state in graph.subject_objects(EX.hasState):
+        thing_name = asp_name(local_name(thing))
+        state_name = asp_name(str(state))
+        if (thing, RDF.type, EX.Machine) in graph:
+            facts.add(f"machine_state({thing_name},{state_name}).")
+        elif (thing, RDF.type, EX.ProductionJob) in graph:
+            facts.add(f"job_state({thing_name},{state_name}).")
 
     return "\n".join(sorted(facts)) + "\n"
